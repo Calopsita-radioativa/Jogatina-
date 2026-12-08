@@ -1,0 +1,843 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}</style></head><body><title>Luderia Ursinhos Carinhosos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1E6B57">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: lista de jogos em coluna única (largura de celular), abas de ordenação no topo, barra fixa embaixo, detalhes em folhas que sobem da base. */
+:root{
+  --bg:#F1F4F1; --surface:#FFFFFF; --surface2:#E7ECE8; --ink:#15201B; --muted:#586761; --line:#D3DBD5;
+  --accent:#1E6B57; --accent-ink:#FFFFFF; --accent-soft:#D6EADF;
+  --ok:#17653F; --ok-bg:#D9EFE1; --warn:#8A5200; --warn-bg:#FAE8C4; --bad:#9B2D26; --bad-bg:#F7DAD6;
+  --info:#38567A; --info-bg:#DCE6F2; --neutral:#4F5E58; --neutral-bg:#E4E9E5;
+  --f-display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --f-body:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1613; --surface:#17211D; --surface2:#202D28; --ink:#E7EFEA; --muted:#98A9A1; --line:#2B3A34;
+  --accent:#5CCBA8; --accent-ink:#06150F; --accent-soft:#1D3A30;
+  --ok:#8BDDA9; --ok-bg:#1A3526; --warn:#F0C26B; --warn-bg:#3A2D12; --bad:#F2A19A; --bad-bg:#3C1E1B;
+  --info:#A9C4E6; --info-bg:#1E2D40; --neutral:#B4C2BB; --neutral-bg:#24312B;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1613; --surface:#17211D; --surface2:#202D28; --ink:#E7EFEA; --muted:#98A9A1; --line:#2B3A34;
+  --accent:#5CCBA8; --accent-ink:#06150F; --accent-soft:#1D3A30;
+  --ok:#8BDDA9; --ok-bg:#1A3526; --warn:#F0C26B; --warn-bg:#3A2D12; --bad:#F2A19A; --bad-bg:#3C1E1B;
+  --info:#A9C4E6; --info-bg:#1E2D40; --neutral:#B4C2BB; --neutral-bg:#24312B;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.4;
+  padding-block:0 110px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--f-display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 10px;
+  display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.top>div{min-width:0}
+.top h1{font-size:22px;line-height:1.15}
+.sub{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.btn.block{display:block;width:100%}
+.btn.dashed{border-style:dashed;background:transparent;color:var(--muted)}
+.btn:disabled{opacity:.6}
+.icon-btn{border:0;background:var(--surface2);width:36px;height:36px;border-radius:50%;font-size:15px;line-height:1;flex:none}
+
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--surface2);padding:4px;border-radius:12px}
+.tab{border:0;background:transparent;border-radius:9px;padding:9px 2px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tab[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+
+.controls{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.field-input,.form input[type=text],.form input[type=password],.form input[type=number],.form input[type=date],.form select{
+  width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px}
+.field-input{background:var(--surface)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+select.chip{max-width:100%;padding-right:8px}
+.hint{color:var(--muted);font-size:13px;margin:12px 0 8px}
+
+.list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;width:100%;text-align:left;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card .name{font-family:var(--f-display);font-weight:600;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.pts{text-align:right;line-height:1}
+.pts b{display:block;font-family:var(--f-display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.pts span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.meta{grid-column:1/-1;display:flex;gap:6px 12px;flex-wrap:wrap;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;background:var(--neutral-bg);color:var(--neutral)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.info{background:var(--info-bg);color:var(--info)}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--surface);border-top:1px solid var(--line);
+  padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px))}
+.bar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px}
+.bar button{border:0;border-radius:12px;padding:12px 6px;font-weight:600;background:transparent;color:var(--muted);font-size:14px}
+.bar button[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+.bar button.go{background:var(--accent);color:var(--accent-ink)}
+
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow-y:auto;border-radius:20px 20px 0 0;
+  padding:16px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));min-width:0}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.sheet-head h2{font-size:20px;overflow-wrap:anywhere}
+.form{display:flex;flex-direction:column;gap:14px}
+.form label,.lbl{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+.form label>input,.form label>select{font-weight:400;color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.entry{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.entry b{font-family:var(--f-display);font-size:16px;overflow-wrap:anywhere}
+.entry .form label,.entry label{font-size:12px}
+.entry select,.entry input{padding:8px 8px!important;min-height:42px!important}
+.err{color:var(--bad);font-size:13px;margin:0}
+.note{color:var(--muted);font-size:13px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+.stat{background:var(--surface2);border-radius:10px;padding:10px 12px;min-width:0}
+.stat small{display:block;color:var(--muted);font-size:12px}
+.stat b{font-family:var(--f-display);font-size:18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hist li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}
+.hist li small{color:var(--muted);grid-column:1/-1;font-size:13px;overflow-wrap:anywhere;white-space:pre-line}
+.hist li b{overflow-wrap:anywhere}
+.acts{display:flex;gap:12px}
+.link{border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;padding:0}
+.sec{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.sec h3{font-size:17px;margin-bottom:8px}
+.plist{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+textarea.field-input{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.sug{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.sug h3{font-size:17px}
+.sug p{margin:0;color:var(--muted);font-size:13px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30;max-width:calc(100% - 32px);
+  background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;font-weight:500}
+.banner{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
+.login{max-width:380px;margin:0 auto;padding-top:12vh}
+.login h1{font-size:28px;line-height:1.1}
+details.imp{margin-top:26px;color:var(--muted);font-size:13px}
+details.imp summary{cursor:pointer;padding:6px 0}
+details.imp>*{margin-top:10px}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
+</style>
+
+<div class="wrap" id="app"></div>
+<nav class="bar" id="nav" hidden aria-label="Navegação"><div class="in">
+  <button id="nav-home" type="button">Jogos</button>
+  <button id="nav-play" type="button" class="go">+ Registrar partida</button>
+  <button id="nav-set" type="button">Ajustes</button>
+</div></nav>
+
+<script>
+(function(){
+'use strict';
+var SB_URL='https://ckjerynppagyxkkesydm.supabase.co';
+var SB_KEY='sb_publishable_hMSSQKwmSKVa5v4yLSoxWw_QtrhcytB';
+var UIKEY='luderia-ursinhos-ui-v2', TOKKEY='luderia-token-v3';
+var WOPTS=[1,1.5,2,2.5,3,3.5,4,4.5,5];
+var DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
+
+function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);}
+function num(v){if(v===null||v===''||v===undefined)return null;var n=Number(v);return isFinite(n)?n:null;}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
+function mean(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
+function norm(s){return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();}
+
+function normEntry(e){
+  if(!e||typeof e!=='object')return null;
+  var r=num(e.rating),w=num(e.weight),d=num(e.duration);
+  return {pid:String(e.pid||''),name:String(e.name||''),
+    rating:r===null?null:clamp(Math.round(r),1,7),
+    weight:w===null?null:clamp(Math.round(w*2)/2,1,5),
+    duration:(d===null||d<=0)?null:Math.round(d)};
+}
+function normGame(g){
+  var oldSetups=[];
+  var plays=(Array.isArray(g.plays)?g.plays:[]).filter(function(p){return p&&DATE_RE.test(String(p.date));}).map(function(p){
+    var entries,winner,wname;
+    if(Array.isArray(p.entries)){
+      entries=p.entries.map(normEntry).filter(Boolean);winner=p.winner?String(p.winner):'';wname=p.winnerName?String(p.winnerName):'';
+    }else{ /* formato antigo (backup do app local): notas de 1 a 10 por nome */
+      entries=[];var pd=num(p.play);pd=(pd!==null&&pd>0)?Math.round(pd):null;
+      var r=(p.ratings&&typeof p.ratings==='object')?p.ratings:{};
+      Object.keys(r).forEach(function(k){var n=num(r[k]);entries.push({pid:'n:'+k,name:k,rating:n===null?null:clamp(Math.round(n*0.7),1,7),weight:null,duration:pd});});
+      if(!entries.length&&pd!==null)entries.push({pid:'',name:'',rating:null,weight:null,duration:pd});
+      winner=p.winner?'n:'+p.winner:'';wname=p.winner?String(p.winner):'';
+      var sv=num(p.setup);if(sv!==null&&sv>0)oldSetups.push(sv);
+    }
+    return {id:String(p.id||uid()),date:String(p.date),entries:entries,winner:winner,winnerName:wname};
+  });
+  var su=num(g.setup);if(su===null||su<0)su=oldSetups.length?Math.round(mean(oldSetups)):null;
+  var w=num(g.weight);w=(w===null)?null:clamp(Math.round(w*2)/2,1,5);
+  return {id:String(g.id||uid()),name:String(g.name||'Sem nome'),weight:w,setup:su,
+    purchaseDate:DATE_RE.test(String(g.purchaseDate||''))?String(g.purchaseDate):'',
+    price:Math.max(0,num(g.price)||0),legacyPlays:Math.max(0,Math.round(num(g.legacyPlays)||0)),plays:plays};
+}
+function gameDados(g){return {name:g.name,weight:g.weight,setup:g.setup,purchaseDate:g.purchaseDate,price:g.price,legacyPlays:g.legacyPlays};}
+function fromServer(d){
+  var plays={};
+  (d.partidas||[]).forEach(function(p){(plays[p.jogo_id]=plays[p.jogo_id]||[]).push(Object.assign({id:p.id},p.dados));});
+  var users=(d.usuarios||[]).map(function(u){return {id:u.id,name:u.nome,master:!!u.master};});
+  var games=[],removed=[];
+  (d.jogos||[]).forEach(function(j){
+    var g=normGame(Object.assign({id:j.id},j.dados,{plays:plays[j.id]||[]}));
+    if(j.removido&&typeof j.removido==='object'){
+      var r=j.removido;
+      removed.push({game:g,reason:r.reason==='venda'?'venda':'outro',salePrice:num(r.salePrice),date:DATE_RE.test(String(r.date||''))?String(r.date):''});
+    }else games.push(g);
+  });
+  removed.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
+  return {users:users,games:games,removed:removed};
+}
+
+var S={users:[],games:[],removed:[]}, lastData=null, lastRaw='', me=null, token=null, dirty=false;
+var ui={tab:'parados',q:'',wcat:'',dcat:'',view:'home'};
+try{var u0=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u0){ui.tab=u0.tab||ui.tab;ui.wcat=u0.wcat||'';ui.dcat=u0.dcat||'';}}catch(e){}
+function saveUi(){try{localStorage.setItem(UIKEY,JSON.stringify({tab:ui.tab,wcat:ui.wcat,dcat:ui.dcat}));}catch(e){}}
+
+/* ---------- servidor ---------- */
+function api(fn,args){
+  return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})})
+    .then(function(r){return r.text().then(function(t){
+      var j=null;try{j=t?JSON.parse(t):null;}catch(e){}
+      if(!r.ok){var m=(j&&j.message)||('http_'+r.status);var er=new Error(m);er.code=m;throw er;}
+      return j;});});
+}
+function authApi(fn,args){
+  args=args||{};args.p_token=token;
+  return api(fn,args).catch(function(e){
+    if(e&&e.code==='sessao_invalida'&&me){forceLogout('Sessão expirada. Entre de novo.');}
+    throw e;
+  });
+}
+var ERR={sessao_invalida:'Sessão expirada. Entre de novo.',sem_permissao:'Só a conta mestre pode fazer isso.',nome_em_uso:'Esse nome já está em uso.',
+  senha_incorreta:'Senha atual incorreta.',senha_curta:'A senha precisa ter pelo menos 4 caracteres.',nome_invalido:'Informe um nome de até 40 letras.',
+  nao_pode_excluir_mestre:'A conta mestre não pode ser excluída.',dados_invalidos:'Os dados enviados são inválidos.',jogo_inexistente:'Esse jogo não existe mais. Atualize a lista.'};
+function errText(e){
+  if(e instanceof TypeError)return 'Sem conexão com o servidor. Tente de novo.';
+  var m=e&&e.code?e.code:'';return ERR[m]||('Erro: '+(e&&e.message?e.message:'desconhecido'));
+}
+function act(btn,errEl,fn){
+  if(btn)btn.disabled=true;
+  return Promise.resolve().then(fn).then(function(){if(btn)btn.disabled=false;return true;},function(e){
+    if(btn)btn.disabled=false;var m=errText(e);if(errEl)errEl.textContent=m;else toast(m);return false;});
+}
+function reload(){
+  return authApi('carregar',{}).then(function(d){lastData=d;lastRaw=JSON.stringify(d);S=fromServer(d);});
+}
+function getToken(){try{return sessionStorage.getItem(TOKKEY)||localStorage.getItem(TOKKEY)||null;}catch(e){return null;}}
+function setToken(t,keep){try{sessionStorage.removeItem(TOKKEY);localStorage.removeItem(TOKKEY);(keep?localStorage:sessionStorage).setItem(TOKKEY,t);}catch(e){}}
+function clearToken(){try{sessionStorage.removeItem(TOKKEY);localStorage.removeItem(TOKKEY);}catch(e){}token=null;}
+
+/* ---------- utilidades ---------- */
+function h(tag,props){
+  var el=document.createElement(tag);
+  if(props)Object.keys(props).forEach(function(k){
+    var v=props[k];
+    if(v===undefined||v===null||v===false)return;
+    if(k==='class')el.className=v;
+    else if(k==='text')el.textContent=v;
+    else if(k==='for')el.htmlFor=v;
+    else if(k.indexOf('-')>=0)el.setAttribute(k,v);
+    else el[k]=v;
+  });
+  for(var i=2;i<arguments.length;i++)add(el,arguments[i]);
+  return el;
+}
+function add(el,c){
+  if(c===null||c===undefined||c===false)return;
+  if(Array.isArray(c))c.forEach(function(x){add(el,x);});
+  else if(typeof c==='string')el.appendChild(document.createTextNode(c));
+  else el.appendChild(c);
+}
+function byName(a,b){return a.name.localeCompare(b.name,'pt-BR');}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function daysAgo(s){var p=s.split('-').map(Number),t=new Date();return Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(p[0],p[1]-1,p[2]))/864e5);}
+function fmtDays(d){
+  if(d<=0)return 'hoje';if(d===1)return 'ontem';if(d<45)return 'há '+d+' dias';
+  if(d<365)return 'há '+Math.round(d/30)+' meses';var y=Math.floor(d/365);return 'há '+y+(y===1?' ano':' anos');
+}
+function fmtDate(s){var p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function fmt1(n){return (Math.round(n*10)/10).toString().replace('.',',');}
+function fmtMin(m){m=Math.round(m);if(m<60)return m+' min';var hh=Math.floor(m/60),mm=m%60;return hh+'h'+(mm?String(mm).padStart(2,'0'):'');}
+function money(n){try{return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}catch(e){return 'R$ '+n.toFixed(2).replace('.',',');}}
+
+/* ---------- categorias ---------- */
+function weightCat(w){if(w===null||w===undefined)return null;return w<=2.5?'leve':(w<=3.5?'medio':'pesado');}
+function durCat(m){if(m===null)return null;m=Math.round(m);return m<=30?'rapido':(m<=80?'medio':'demorado');}
+var WL={leve:'Leve',medio:'Médio',pesado:'Pesado'}, DL={rapido:'Rápido',medio:'Médio',demorado:'Demorado'};
+
+function nameOf(pid,fb){
+  var u=S.users.filter(function(x){return x.id===pid;})[0];
+  return u?u.name:(fb||'—');
+}
+function people(){return S.users.map(function(u){return {id:u.id,name:u.name};});}
+function winCounts(g){
+  var m={},nm={};
+  g.plays.forEach(function(p){if(p.winner){m[p.winner]=(m[p.winner]||0)+1;nm[p.winner]=p.winnerName;}});
+  return Object.keys(m).map(function(k){return {name:nameOf(k,nm[k]),n:m[k]};}).sort(function(a,b){return b.n-a.n||a.name.localeCompare(b.name,'pt-BR');});
+}
+function stats(g){
+  var last=null;g.plays.forEach(function(p){if(!last||p.date>last)last=p.date;});
+  var rs=[],ws=[],ds=[];
+  g.plays.forEach(function(p){p.entries.forEach(function(e){
+    if(e.rating!==null)rs.push(e.rating);if(e.weight!==null)ws.push(e.weight);if(e.duration!==null)ds.push(e.duration);});});
+  var weight=ws.length?mean(ws):g.weight, dur=mean(ds);
+  return {n:g.legacyPlays+g.plays.length,last:last,avg:mean(rs),nr:rs.length,weight:weight,nw:ws.length,dur:dur,nd:ds.length,
+    wcat:weightCat(weight),dcat:durCat(dur)};
+}
+function idlePill(st){
+  if(st.n===0)return h('span',{class:'pill info',text:'Nunca jogado'});
+  if(!st.last)return h('span',{class:'pill',text:'Sem data registrada'});
+  var d=daysAgo(st.last);
+  return h('span',{class:'pill '+(d<=14?'ok':d<=45?'warn':'bad'),text:'Jogado '+fmtDays(d)});
+}
+
+/* ---------- toast e folhas ---------- */
+var toastEl=null,toastT=null;
+function toast(msg){
+  if(toastEl)toastEl.remove();clearTimeout(toastT);
+  toastEl=h('div',{class:'toast',role:'status',text:msg});document.body.appendChild(toastEl);
+  toastT=setTimeout(function(){if(toastEl){toastEl.remove();toastEl=null;}},3200);
+}
+var sheetEl=null;
+function closeSheet(){
+  if(sheetEl){sheetEl.remove();sheetEl=null;document.body.style.overflow='';}
+  if(dirty&&me){dirty=false;refreshView();}
+}
+function openSheet(title){
+  closeSheet();
+  var body=h('div');
+  var sheet=h('div',{class:'sheet',role:'dialog','aria-modal':'true','aria-label':title},
+    h('div',{class:'sheet-head'},h('h2',{text:title}),h('button',{type:'button',class:'icon-btn','aria-label':'Fechar',text:'✕',onclick:closeSheet})),body);
+  sheetEl=h('div',{class:'scrim',onclick:function(e){if(e.target===sheetEl)closeSheet();}},sheet);
+  document.body.appendChild(sheetEl);document.body.style.overflow='hidden';
+  return body;
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet();});
+function confirmBtn(label,cls,fn){
+  var armed=false,t=null;
+  var b=h('button',{type:'button',class:'btn '+cls,text:label,onclick:function(){
+    if(!armed){armed=true;b.textContent='Toque de novo para confirmar';b.className='btn danger '+(cls.indexOf('block')>=0?'block':'');
+      t=setTimeout(function(){armed=false;b.textContent=label;b.className='btn '+cls;},3500);}
+    else{clearTimeout(t);fn();}}});
+  return b;
+}
+function opts(list){return list.map(function(o){return h('option',{value:o[0],text:o[1]});});}
+
+/* ---------- lista ---------- */
+var TABS=[
+  {id:'parados',label:'Parados',hint:'quem está há mais tempo sem jogar vem primeiro'},
+  {id:'recentes',label:'Recentes',hint:'os jogados por último vêm primeiro'},
+  {id:'mais',label:'Mais jogados',hint:'mais partidas (pontos) primeiro'},
+  {id:'nota',label:'Melhor nota',hint:'maior nota média primeiro'}];
+function grp(st){return st.n===0?0:(st.last?2:1);}
+var SORT={
+  parados:function(a,b){var ga=grp(a.st),gb=grp(b.st);if(ga!==gb)return ga-gb;
+    if(ga===2){if(a.st.last!==b.st.last)return a.st.last<b.st.last?-1:1;}
+    if(ga===1&&a.st.n!==b.st.n)return a.st.n-b.st.n;return byName(a.g,b.g);},
+  recentes:function(a,b){var ga=a.st.last?0:1,gb=b.st.last?0:1;if(ga!==gb)return ga-gb;
+    if(a.st.last&&a.st.last!==b.st.last)return a.st.last>b.st.last?-1:1;if(a.st.n!==b.st.n)return b.st.n-a.st.n;return byName(a.g,b.g);},
+  mais:function(a,b){if(a.st.n!==b.st.n)return b.st.n-a.st.n;var x=a.st.avg===null?-1:a.st.avg,y=b.st.avg===null?-1:b.st.avg;if(x!==y)return y-x;return byName(a.g,b.g);},
+  nota:function(a,b){var x=a.st.avg===null?-1:a.st.avg,y=b.st.avg===null?-1:b.st.avg;if(x!==y)return y-x;if(a.st.n!==b.st.n)return b.st.n-a.st.n;return byName(a.g,b.g);}
+};
+function passes(it,useQ){
+  if(useQ&&ui.q&&norm(it.g.name).indexOf(norm(ui.q))<0)return false;
+  if(ui.wcat&&it.st.wcat!==ui.wcat)return false;
+  if(ui.dcat&&it.st.dcat!==ui.dcat)return false;
+  return true;
+}
+function items(useQ){return S.games.map(function(g){return {g:g,st:stats(g)};}).filter(function(it){return passes(it,useQ);});}
+
+function card(it){
+  var g=it.g,st=it.st,bits=[];
+  if(g.price>0)bits.push(money(g.price));
+  if(st.avg!==null)bits.push('nota '+fmt1(st.avg));
+  if(g.setup!==null)bits.push('setup '+fmtMin(g.setup));
+  if(!bits.length)bits.push('Sem dados ainda');
+  var pills=[idlePill(st)];
+  if(st.wcat)pills.push(h('span',{class:'pill',text:WL[st.wcat]+' · peso '+fmt1(st.weight)}));
+  if(st.dcat)pills.push(h('span',{class:'pill',text:DL[st.dcat]+' · '+fmtMin(st.dur)}));
+  return h('li',null,h('button',{type:'button',class:'card',onclick:function(){openDetail(g.id);},'aria-label':g.name+', '+st.n+' partidas'},
+    h('div',null,h('div',{class:'name',text:g.name}),h('div',{class:'pills'},pills)),
+    h('div',{class:'pts'},h('b',{text:String(st.n)}),h('span',{text:st.n===1?'partida':'partidas'})),
+    h('div',{class:'meta'},bits.map(function(b){return h('span',{text:b});}))));
+}
+var listBox=null,hintBox=null;
+function refreshList(){
+  if(!listBox)return;
+  var its=items(true).sort(SORT[ui.tab]);
+  var tab=TABS.filter(function(t){return t.id===ui.tab;})[0];
+  hintBox.textContent=its.length+(its.length===1?' jogo':' jogos')+' · '+tab.hint;
+  listBox.replaceChildren();
+  if(!its.length){listBox.appendChild(h('li',null,h('p',{class:'note',text:'Nenhum jogo encontrado com esses filtros.'})));return;}
+  its.forEach(function(it){listBox.appendChild(card(it));});
+}
+function summary(){
+  var tot=0,nv=0;S.games.forEach(function(g){var n=g.legacyPlays+g.plays.length;tot+=n;if(n===0)nv++;});
+  return S.games.length+' jogos · '+tot+' partidas · '+nv+' nunca jogados';
+}
+function renderHome(){
+  var search=h('input',{type:'search',id:'busca',class:'field-input',placeholder:'Buscar jogo',value:ui.q,'aria-label':'Buscar jogo',autocomplete:'off',
+    oninput:function(){ui.q=search.value;refreshList();}});
+  var selW=h('select',{id:'f-peso',class:'chip','aria-label':'Filtrar por peso'},opts([['','Qualquer peso'],['leve','Leves (peso até 2,5)'],['medio','Médios (2,6 a 3,5)'],['pesado','Pesados (acima de 3,5)']]));
+  var selD=h('select',{id:'f-dur',class:'chip','aria-label':'Filtrar por duração'},opts([['','Qualquer duração'],['rapido','Rápidos (até 30 min)'],['medio','Médios (31 min a 1h20)'],['demorado','Demorados (mais de 1h20)']]));
+  selW.value=ui.wcat;selD.value=ui.dcat;
+  selW.onchange=function(){ui.wcat=selW.value;saveUi();refreshList();};
+  selD.onchange=function(){ui.dcat=selD.value;saveUi();refreshList();};
+  var tabs=h('div',{class:'tabs',role:'group','aria-label':'Ordenar por'},TABS.map(function(t){
+    return h('button',{type:'button',class:'tab','aria-pressed':String(ui.tab===t.id),text:t.label,onclick:function(){
+      ui.tab=t.id;saveUi();Array.prototype.forEach.call(tabs.children,function(b,i){b.setAttribute('aria-pressed',String(TABS[i].id===ui.tab));});refreshList();}});}));
+  hintBox=h('p',{class:'hint'});
+  listBox=h('ul',{class:'list'});
+  app.replaceChildren(
+    h('header',{class:'top'},
+      h('div',null,h('h1',{text:'Luderia Ursinhos Carinhosos'}),h('p',{class:'sub',id:'summary',text:summary()})),
+      h('button',{type:'button',class:'btn primary',text:'Sugerir jogo',onclick:openSuggest})),
+    tabs,
+    h('div',{class:'controls'},search,h('div',{class:'chips'},selW,selD)),
+    hintBox,listBox,
+    h('div',{style:'margin-top:14px'},h('button',{type:'button',class:'btn dashed block',text:'+ Adicionar jogo',onclick:function(){openGameForm(null);}})));
+  refreshList();
+}
+
+/* ---------- sugestão ---------- */
+function openSuggest(){
+  var body=openSheet('Sugestão para hoje');
+  var its=items(false).map(function(it){
+    var idle=it.st.n===0?90:(it.st.last?Math.max(0,daysAgo(it.st.last)):45);
+    var r=(it.st.avg===null?5:it.st.avg)/7;
+    it.score=r*(1+Math.log(1+idle/7));return it;
+  }).sort(function(a,b){return b.score-a.score;}).slice(0,3);
+  body.appendChild(h('p',{class:'note',text:'Combina a nota média com o tempo parado. Os filtros de peso e duração da tela de jogos valem aqui.'}));
+  if(!its.length){body.appendChild(h('p',{class:'note',text:'Nenhum jogo atende aos filtros atuais.'}));return;}
+  its.forEach(function(it){
+    var why=[];
+    if(it.st.n===0)why.push('nunca jogado');else if(it.st.last)why.push('parado '+fmtDays(daysAgo(it.st.last)));
+    if(it.st.avg!==null)why.push('nota '+fmt1(it.st.avg));
+    if(it.st.wcat)why.push(WL[it.st.wcat].toLowerCase());
+    if(it.st.dcat)why.push(fmtMin(it.st.dur));
+    body.appendChild(h('div',{class:'sug'},h('h3',{text:it.g.name}),h('p',{text:why.join(' · ')||'sem dados ainda'}),
+      h('div',{class:'chips'},h('button',{type:'button',class:'btn primary',text:'Vamos jogar',onclick:function(){openPlay(it.g.id);}}),
+        h('button',{type:'button',class:'btn',text:'Detalhes',onclick:function(){openDetail(it.g.id);}}))));
+  });
+}
+
+/* ---------- detalhe ---------- */
+function stat(label,value){return h('div',{class:'stat'},h('small',{text:label}),h('b',{text:value}));}
+function openDetail(id){
+  var g=S.games.filter(function(x){return x.id===id;})[0];if(!g)return;
+  var st=stats(g),body=openSheet(g.name);
+  var pills=[idlePill(st)];
+  if(st.wcat)pills.push(h('span',{class:'pill',text:WL[st.wcat]}));
+  if(st.dcat)pills.push(h('span',{class:'pill',text:DL[st.dcat]}));
+  body.appendChild(h('div',{class:'pills'},pills));
+  var wins=winCounts(g);
+  var topWin=wins.length?wins.filter(function(w){return w.n===wins[0].n;}).map(function(w){return w.name;}).join(' / ')+' ('+wins[0].n+')':'—';
+  var buy=[];if(g.price>0)buy.push(money(g.price));if(g.purchaseDate)buy.push(fmtDate(g.purchaseDate));
+  body.appendChild(h('div',{class:'stats'},
+    stat('Partidas (pontos)',String(st.n)),
+    stat('Última partida',st.last?fmtDate(st.last):'—'),
+    stat('Nota média (1 a 7)',st.avg!==null?fmt1(st.avg)+' · '+st.nr+(st.nr===1?' voto':' votos'):'—'),
+    stat('Mais vitórias',topWin),
+    stat('Peso (1 a 5)',st.weight!==null?fmt1(st.weight)+(st.nw?' · '+st.nw+(st.nw===1?' voto':' votos'):' · inicial'):'—'),
+    stat('Duração média',st.dur!==null?fmtMin(st.dur)+' · '+st.nd+(st.nd===1?' voto':' votos'):'—'),
+    stat('Tempo de setup',g.setup!==null?fmtMin(g.setup):'—'),
+    stat('Compra',buy.length?buy.join(' · '):'—')));
+  body.appendChild(h('div',{class:'chips'},
+    h('button',{type:'button',class:'btn primary',text:'Registrar partida',onclick:function(){openPlay(g.id);}}),
+    h('button',{type:'button',class:'btn',text:'Editar jogo',onclick:function(){openGameForm(g.id);}}),
+    h('button',{type:'button',class:'btn',text:'Remover da lista',onclick:function(){openRemove(g.id);}})));
+  body.appendChild(h('h3',{style:'margin-top:20px',text:'Vitórias por jogador'}));
+  if(wins.length)body.appendChild(h('div',{class:'plist'},wins.map(function(w){return h('span',{class:'chip',text:w.name+' · '+w.n+(w.n===1?' vitória':' vitórias')});})));
+  else body.appendChild(h('p',{class:'note',style:'margin-top:6px',text:'Nenhum vencedor registrado ainda.'}));
+  body.appendChild(h('h3',{style:'margin-top:20px',text:'Histórico'}));
+  if(g.legacyPlays>0)body.appendChild(h('p',{class:'note',style:'margin-top:6px',text:g.legacyPlays+(g.legacyPlays===1?' partida':' partidas')+' de antes do app, sem data.'}));
+  var ps=g.plays.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
+  if(!ps.length)body.appendChild(h('p',{class:'note',style:'margin-top:6px',text:'Nenhuma partida registrada com data ainda.'}));
+  var ul=h('ul',{class:'hist'});
+  ps.forEach(function(p){
+    var lines=p.entries.map(function(e){
+      var parts=[];if(e.rating!==null)parts.push('nota '+e.rating);if(e.weight!==null)parts.push('peso '+fmt1(e.weight));if(e.duration!==null)parts.push(fmtMin(e.duration));
+      return nameOf(e.pid,e.name||'Jogador')+': '+(parts.join(', ')||'sem dados');
+    });
+    if(p.winner)lines.push('Venceu: '+nameOf(p.winner,p.winnerName));
+    ul.appendChild(h('li',null,h('b',{text:fmtDate(p.date)}),
+      h('button',{type:'button',class:'link',text:'Excluir',onclick:function(){
+        act(null,null,function(){return authApi('excluir_partida',{p_id:p.id}).then(reload);}).then(function(ok){if(ok){openDetail(g.id);refreshView();toast('Partida excluída');}});}}),
+      lines.length?h('small',{text:lines.join('\n')}):null));
+  });
+  body.appendChild(ul);
+}
+
+/* ---------- registrar partida ---------- */
+function openPlay(gameId){
+  if(!S.games.length){toast('Adicione um jogo primeiro');return;}
+  var body=openSheet('Registrar partida');
+  var games=S.games.slice().sort(byName);
+  var sel=h('select',{id:'p-jogo'},h('option',{value:'',text:'Escolha o jogo…'}),games.map(function(g){return h('option',{value:g.id,text:g.name});}));
+  var date=h('input',{type:'date',id:'p-data',value:todayStr(),max:todayStr()});
+  var ppl=people(),chosen={},blocks={},touched={};
+  chosen[me.id]=true;
+  var winnerSel=h('select',{id:'p-venc'});
+  function refreshWinner(){
+    var cur=winnerSel.value;
+    winnerSel.replaceChildren(h('option',{value:'',text:'Sem vencedor'}));
+    var ok=false;
+    ppl.forEach(function(p){if(chosen[p.id]){winnerSel.appendChild(h('option',{value:p.id,text:p.name}));if(p.id===cur)ok=true;}});
+    winnerSel.value=ok?cur:'';
+  }
+  var chipsBox=h('div',{class:'chips'}),entriesBox=h('div',{style:'display:flex;flex-direction:column;gap:10px'});
+  ppl.forEach(function(p){
+    var rating=h('select',{id:'e-n-'+p.id,'aria-label':'Nota de '+p.name},h('option',{value:'',text:'—'}),opts([1,2,3,4,5,6,7].map(function(n){return [String(n),String(n)];})));
+    var weight=h('select',{id:'e-p-'+p.id,'aria-label':'Peso segundo '+p.name},h('option',{value:'',text:'—'}),opts(WOPTS.map(function(w){return [String(w),fmt1(w)];})));
+    var dur=h('input',{type:'number',id:'e-d-'+p.id,inputMode:'numeric',min:'1',max:'1000',step:'1',placeholder:'min','aria-label':'Duração segundo '+p.name});
+    dur.oninput=function(){touched[p.id]=true;ppl.forEach(function(q){if(q.id!==p.id&&!touched[q.id])blocks[q.id].dur.value=dur.value;});};
+    var el=h('div',{class:'entry',hidden:!chosen[p.id]},h('b',{text:p.name}),
+      h('div',{class:'row3'},h('label',{for:'e-n-'+p.id},'Nota (1–7)',rating),h('label',{for:'e-p-'+p.id},'Peso (1–5)',weight),h('label',{for:'e-d-'+p.id},'Duração (min)',dur)));
+    blocks[p.id]={el:el,rating:rating,weight:weight,dur:dur};
+    entriesBox.appendChild(el);
+    var chip=h('button',{type:'button',class:'chip','aria-pressed':String(!!chosen[p.id]),text:p.name,onclick:function(){
+      chosen[p.id]=!chosen[p.id];chip.setAttribute('aria-pressed',String(!!chosen[p.id]));el.hidden=!chosen[p.id];refreshWinner();}});
+    chipsBox.appendChild(chip);
+  });
+  refreshWinner();
+  var err=h('p',{class:'err',role:'alert'});
+  var sbtn=h('button',{type:'submit',class:'btn primary block',text:'Salvar partida'});
+  body.appendChild(h('form',{class:'form',onsubmit:function(e){
+    e.preventDefault();err.textContent='';
+    var g=S.games.filter(function(x){return x.id===sel.value;})[0];
+    if(!g){err.textContent='Escolha o jogo.';return;}
+    if(!DATE_RE.test(date.value)){err.textContent='Informe a data da partida.';return;}
+    if(date.value>todayStr()){err.textContent='A data não pode ser no futuro.';return;}
+    var entries=[],bad=false;
+    ppl.forEach(function(p){
+      if(!chosen[p.id])return;var b=blocks[p.id];
+      var d=num(b.dur.value);if(d!==null&&(d<=0||d>1000))bad=true;
+      entries.push({pid:p.id,name:p.name,rating:b.rating.value===''?null:+b.rating.value,weight:b.weight.value===''?null:+b.weight.value,duration:d===null?null:Math.round(d)});
+    });
+    if(!entries.length){err.textContent='Marque quem jogou.';return;}
+    if(bad){err.textContent='A duração deve ficar entre 1 e 1000 minutos.';return;}
+    var w=winnerSel.value;
+    act(sbtn,err,function(){
+      return authApi('salvar_partida',{p_id:uid(),p_jogo_id:g.id,p_dados:{date:date.value,entries:entries,winner:w,winnerName:w?nameOf(w):''}}).then(reload);
+    }).then(function(ok){if(ok){closeSheet();refreshView();toast('+1 ponto para '+g.name);}});
+  }},
+    h('label',{for:'p-jogo'},'Jogo',sel),
+    h('label',{for:'p-data'},'Data',date),
+    h('div',{class:'lbl'},'Quem jogou',chipsBox),
+    h('p',{class:'note',text:'Cada jogador informa, ao fim da partida, a duração, o peso que achou e a sua nota. A duração digitada primeiro vale para os outros até alguém mudar.'}),
+    entriesBox,
+    h('label',{for:'p-venc'},'Quem venceu',winnerSel),
+    err,sbtn));
+  if(gameId)sel.value=gameId;
+}
+
+/* ---------- jogo: novo / editar ---------- */
+function openGameForm(id){
+  var g=id?S.games.filter(function(x){return x.id===id;})[0]:null;
+  var body=openSheet(g?'Editar jogo':'Novo jogo');
+  var name=h('input',{type:'text',id:'g-nome',value:g?g.name:'',autocomplete:'off'});
+  var weight=h('select',{id:'g-peso'},h('option',{value:'',text:'Escolha…'}),opts(WOPTS.map(function(w){return [String(w),fmt1(w)];})));
+  weight.value=(g&&g.weight!==null)?String(g.weight):'';
+  var setup=h('input',{type:'number',id:'g-setup',inputMode:'numeric',min:'0',max:'600',step:'1',placeholder:'min (opcional)',value:(g&&g.setup!==null)?String(g.setup):''});
+  var price=h('input',{type:'number',id:'g-preco',inputMode:'decimal',min:'0',step:'0.01',value:g&&g.price?String(g.price):''});
+  var bdate=h('input',{type:'date',id:'g-data',max:todayStr(),value:g?g.purchaseDate:''});
+  var lp=h('input',{type:'number',id:'g-lp',inputMode:'numeric',min:'0',step:'1',value:g?String(g.legacyPlays):'0'});
+  var err=h('p',{class:'err',role:'alert'});
+  var sbtn=h('button',{type:'submit',class:'btn primary block',text:'Salvar'});
+  body.appendChild(h('form',{class:'form',onsubmit:function(e){
+    e.preventDefault();err.textContent='';var n=name.value.trim();
+    if(!n){err.textContent='Informe o nome do jogo.';return;}
+    if(weight.value===''){err.textContent='Escolha o peso do jogo.';return;}
+    var dup=S.games.concat(S.removed.map(function(r){return r.game;})).some(function(x){return (!g||x.id!==g.id)&&norm(x.name)===norm(n);});
+    if(dup){err.textContent='Já existe um jogo com esse nome.';return;}
+    var su=num(setup.value);
+    var data={name:n,weight:+weight.value,setup:(su===null||su<0)?null:Math.round(su),purchaseDate:bdate.value,
+      price:Math.max(0,num(price.value)||0),legacyPlays:Math.max(0,Math.round(num(lp.value)||0))};
+    act(sbtn,err,function(){return authApi('salvar_jogo',{p_id:g?g.id:uid(),p_dados:data}).then(reload);})
+      .then(function(ok){if(ok){closeSheet();refreshView();toast(g?'Jogo atualizado':'Jogo adicionado');}});
+  }},
+    h('label',{for:'g-nome'},'Nome',name),
+    h('div',{class:'row2'},h('label',{for:'g-peso'},'Peso (1 a 5)',weight),h('label',{for:'g-setup'},'Tempo de setup (min)',setup)),
+    h('p',{class:'note',text:'O peso é o valor inicial. Depois de cada partida, vale a média do que os jogadores informarem. A duração do jogo começa vazia e vem das partidas.'}),
+    h('div',{class:'row2'},h('label',{for:'g-preco'},'Valor de compra (R$)',price),h('label',{for:'g-data'},'Data da compra',bdate)),
+    h('label',{for:'g-lp'},'Partidas antes do app',lp),
+    err,sbtn,
+    g?h('button',{type:'button',class:'btn block',text:'Remover da lista…',onclick:function(){openRemove(g.id);}}):null));
+}
+
+function openRemove(id){
+  var g=S.games.filter(function(x){return x.id===id;})[0];if(!g)return;
+  var body=openSheet('Remover '+g.name);
+  var reason=h('select',{id:'r-motivo'},opts([['venda','Venda'],['outro','Outro motivo (doação, troca, perda…)']]));
+  var price=h('input',{type:'number',id:'r-valor',inputMode:'decimal',min:'0',step:'0.01',placeholder:'0,00'});
+  var date=h('input',{type:'date',id:'r-data',value:todayStr(),max:todayStr()});
+  var sale=h('div',{class:'row2'},h('label',{for:'r-valor'},'Valor da venda (R$)',price),h('label',{for:'r-data'},'Data',date));
+  reason.onchange=function(){sale.hidden=reason.value!=='venda';};
+  var err=h('p',{class:'err',role:'alert'});
+  var sbtn=h('button',{type:'submit',class:'btn danger block',text:'Remover jogo'});
+  body.appendChild(h('form',{class:'form',onsubmit:function(e){
+    e.preventDefault();err.textContent='';
+    var isSale=reason.value==='venda',v=num(price.value);
+    if(isSale&&(v===null||v<0)){err.textContent='Informe o valor da venda.';return;}
+    var info={reason:isSale?'venda':'outro',salePrice:isSale?v:null,date:date.value||todayStr()};
+    act(sbtn,err,function(){return authApi('remover_jogo',{p_id:g.id,p_info:info}).then(reload);})
+      .then(function(ok){if(ok){closeSheet();refreshView();toast(g.name+' removido');}});
+  }},
+    h('p',{class:'note',text:'O jogo sai da lista, mas o histórico fica guardado em Ajustes, em Jogos removidos.'}),
+    h('label',{for:'r-motivo'},'Motivo',reason),sale,err,sbtn));
+}
+
+/* ---------- contas ---------- */
+function openMyAccount(){
+  var body=openSheet('Minha conta');
+  var name=h('input',{type:'text',id:'c-nome',value:me.name,autocomplete:'username'});
+  var cur=h('input',{type:'password',id:'c-atual',autocomplete:'current-password'});
+  var nw=h('input',{type:'password',id:'c-nova',autocomplete:'new-password',placeholder:'deixe vazio para manter'});
+  var err=h('p',{class:'err',role:'alert'});
+  var sbtn=h('button',{type:'submit',class:'btn primary block',text:'Salvar'});
+  body.appendChild(h('form',{class:'form',onsubmit:function(e){
+    e.preventDefault();err.textContent='';
+    var n=name.value.trim();
+    if(!n){err.textContent='Informe um nome.';return;}
+    if(!cur.value){err.textContent='Informe a senha atual.';return;}
+    if(nw.value&&nw.value.length<4){err.textContent='A nova senha precisa ter pelo menos 4 caracteres.';return;}
+    act(sbtn,err,function(){
+      return authApi('alterar_conta',{p_nome:n,p_senha_atual:cur.value,p_senha_nova:nw.value||null}).then(function(r){me.name=r.nome;return reload();});
+    }).then(function(ok){if(ok){closeSheet();refreshView();toast('Conta atualizada');}});
+  }},
+    h('label',{for:'c-nome'},'Nome de login',name),
+    h('label',{for:'c-atual'},'Senha atual',cur),
+    h('label',{for:'c-nova'},'Nova senha (opcional)',nw),
+    err,sbtn));
+}
+function openReset(userId,userName){
+  var body=openSheet('Nova senha de '+userName);
+  var pw=h('input',{type:'password',id:'rs-senha',autocomplete:'new-password'});
+  var err=h('p',{class:'err',role:'alert'});
+  var sbtn=h('button',{type:'submit',class:'btn primary block',text:'Salvar'});
+  body.appendChild(h('form',{class:'form',onsubmit:function(e){
+    e.preventDefault();err.textContent='';
+    if(pw.value.length<4){err.textContent='A senha precisa ter pelo menos 4 caracteres.';return;}
+    act(sbtn,err,function(){return authApi('redefinir_senha',{p_id:userId,p_senha:pw.value});})
+      .then(function(ok){if(ok){closeSheet();toast('Senha de '+userName+' redefinida');}});
+  }},h('label',{for:'rs-senha'},'Nova senha',pw),err,sbtn));
+}
+
+/* ---------- backup / importação ---------- */
+function allGames(){return S.games.concat(S.removed.map(function(r){return r.game;}));}
+function buildImport(txt){
+  var d=JSON.parse(txt);
+  if(d&&Array.isArray(d.jogos))return {jogos:d.jogos,partidas:Array.isArray(d.partidas)?d.partidas:[]};
+  if(!d||!Array.isArray(d.games))throw new Error('x');
+  var oldU={};(d.users||[]).forEach(function(u){if(u&&u.id)oldU[u.id]=u.name;});
+  var master=S.users.filter(function(u){return u.master;})[0];
+  function mapPid(pid,name){
+    if(pid==='master')return master?master.id:'n:'+(name||'');
+    var nm=oldU[pid];
+    if(nm){var cur=S.users.filter(function(x){return x.name.toLowerCase()===String(nm).toLowerCase();})[0];return cur?cur.id:'n:'+nm;}
+    return pid;
+  }
+  var existing=allGames(),jogos=[],partidas=[];
+  function handle(raw,removedInfo){
+    var g=normGame(raw);
+    var ex=existing.filter(function(x){return norm(x.name)===norm(g.name);})[0];
+    var gid=ex?ex.id:g.id;
+    if(!ex)jogos.push({id:gid,dados:gameDados(g),removido:removedInfo||null});
+    g.plays.forEach(function(p){
+      var ents=p.entries.map(function(e){return {pid:mapPid(e.pid,e.name),name:e.name,rating:e.rating,weight:e.weight,duration:e.duration};});
+      partidas.push({id:p.id,jogo_id:gid,dados:{date:p.date,entries:ents,winner:p.winner?mapPid(p.winner,p.winnerName):'',winnerName:p.winnerName}});
+    });
+  }
+  d.games.forEach(function(g){handle(g,null);});
+  (Array.isArray(d.removed)?d.removed:[]).forEach(function(r){
+    if(r&&r.game)handle(r.game,{reason:r.reason==='venda'?'venda':'outro',salePrice:num(r.salePrice),date:r.date||''});});
+  return {jogos:jogos,partidas:partidas};
+}
+
+/* ---------- ajustes ---------- */
+function renderSettings(){
+  var secs=[];
+  secs.push(h('section',{class:'sec',style:'margin-top:4px;border-top:0;padding-top:0'},h('h3',{text:'Minha conta'}),
+    h('p',{class:'note',text:me.master?'Você entrou como '+me.name+' (conta mestre).':'Você entrou como '+me.name+'.'}),
+    h('div',{class:'chips',style:'margin-top:10px'},
+      h('button',{type:'button',class:'btn',text:'Alterar nome e senha',onclick:openMyAccount}),
+      h('button',{type:'button',class:'btn',text:'Sair',onclick:logout}))));
+
+  if(me.master){
+    var uBox=h('div');
+    var drawUsers=function(){
+      uBox.replaceChildren();
+      var list=S.users.filter(function(u){return !u.master;});
+      if(!list.length){uBox.appendChild(h('p',{class:'note',text:'Nenhuma conta de jogador criada.'}));return;}
+      var ul=h('ul',{class:'hist'});
+      list.forEach(function(u){
+        var del=h('button',{type:'button',class:'link',text:'Excluir'}),armed=false;
+        del.onclick=function(){
+          if(!armed){armed=true;del.textContent='Confirmar exclusão';setTimeout(function(){armed=false;del.textContent='Excluir';},3500);}
+          else act(null,null,function(){return authApi('excluir_conta',{p_id:u.id}).then(reload);}).then(function(ok){if(ok){drawUsers();toast('Conta excluída');}});};
+        ul.appendChild(h('li',null,h('b',{text:u.name}),h('span',{class:'acts'},h('button',{type:'button',class:'link',text:'Redefinir senha',onclick:function(){openReset(u.id,u.name);}}),del)));
+      });
+      uBox.appendChild(ul);
+    };
+    drawUsers();
+    var nn=h('input',{type:'text',id:'n-nome',autocomplete:'off',placeholder:'Nome de login'});
+    var np=h('input',{type:'password',id:'n-senha',autocomplete:'new-password',placeholder:'Senha (mínimo 4 caracteres)'});
+    var nerr=h('p',{class:'err',role:'alert'});
+    var nbtn=h('button',{type:'submit',class:'btn block',text:'Criar conta'});
+    secs.push(h('section',{class:'sec'},h('h3',{text:'Contas dos jogadores'}),
+      h('p',{class:'note',text:'Crie o login de cada jogador. Eles podem trocar o próprio nome e senha em Ajustes.'}),
+      uBox,
+      h('form',{class:'form',style:'margin-top:12px',onsubmit:function(e){
+        e.preventDefault();nerr.textContent='';
+        var n=nn.value.trim();
+        if(!n){nerr.textContent='Informe o nome.';return;}
+        if(np.value.length<4){nerr.textContent='A senha precisa ter pelo menos 4 caracteres.';return;}
+        act(nbtn,nerr,function(){return authApi('criar_conta',{p_nome:n,p_senha:np.value}).then(reload);})
+          .then(function(ok){if(ok){nn.value='';np.value='';drawUsers();toast('Conta de '+n+' criada');}});
+      }},
+        h('label',{for:'n-nome'},'Novo jogador',nn),h('label',{for:'n-senha'},'Senha',np),nerr,nbtn)));
+  }
+
+  var rem=h('div');
+  var drawRemoved=function(){
+    rem.replaceChildren();
+    if(!S.removed.length){rem.appendChild(h('p',{class:'note',text:'Nenhum jogo removido.'}));return;}
+    var sales=0;S.removed.forEach(function(r){if(r.reason==='venda'&&r.salePrice!==null)sales+=r.salePrice;});
+    rem.appendChild(h('p',{class:'note',text:'Total vendido: '+money(sales)}));
+    var ul=h('ul',{class:'hist'});
+    S.removed.slice().reverse().forEach(function(r){
+      var parts=[r.reason==='venda'?'Vendido por '+money(r.salePrice||0):'Removido (sem venda)'];
+      if(r.date)parts[0]+=' em '+fmtDate(r.date);
+      if(r.game.price>0){parts.push('comprado por '+money(r.game.price));
+        if(r.reason==='venda'){var df=(r.salePrice||0)-r.game.price;parts.push((df>=0?'ganho de ':'perda de ')+money(Math.abs(df)));}}
+      ul.appendChild(h('li',null,h('b',{text:r.game.name}),
+        h('button',{type:'button',class:'link',text:'Restaurar',onclick:function(){
+          act(null,null,function(){return authApi('restaurar_jogo',{p_id:r.game.id}).then(reload);}).then(function(ok){if(ok){drawRemoved();toast(r.game.name+' voltou para a lista');}});}}),
+        h('small',{text:parts.join(' · ')})));
+    });
+    rem.appendChild(ul);
+  };
+  drawRemoved();
+  secs.push(h('section',{class:'sec'},h('h3',{text:'Jogos removidos'}),rem));
+
+  var out=h('textarea',{id:'backup',class:'field-input',readOnly:true,hidden:true,'aria-label':'Texto do backup'});
+  var bk=[h('p',{class:'note',text:'Os dados ficam no servidor e aparecem iguais em todos os aparelhos. O backup é uma cópia de segurança em texto.'}),
+    h('button',{type:'button',class:'btn block',style:'margin-top:10px',text:'Gerar e copiar backup',onclick:function(){
+      out.hidden=false;out.value=JSON.stringify({jogos:lastData.jogos,partidas:lastData.partidas});out.focus();out.select();
+      try{navigator.clipboard.writeText(out.value).then(function(){toast('Backup copiado');},function(){toast('Selecionado: use Copiar do sistema');});}catch(e){toast('Selecionado: use Copiar do sistema');}}}),
+    out];
+  if(me.master){
+    var inp=h('textarea',{id:'restaurar',class:'field-input',placeholder:'Cole aqui um backup do app antigo ou deste app',spellcheck:false,'aria-label':'Colar backup'});
+    var rerr=h('p',{class:'err',role:'alert'});
+    var ibtn=h('button',{type:'button',class:'btn block',text:'Importar backup'});
+    ibtn.onclick=function(){
+      rerr.textContent='';var payload;
+      try{payload=buildImport(inp.value);}catch(e){rerr.textContent='Esse texto não é um backup válido.';return;}
+      act(ibtn,rerr,function(){return authApi('importar',{p_dados:payload}).then(reload);}).then(function(ok){
+        if(ok){inp.value='';toast('Backup importado');renderSettings();}});};
+    bk.push(h('p',{class:'note',style:'margin-top:14px',text:'Importar soma o backup ao que já existe. Jogos com o mesmo nome não são duplicados.'}),inp,rerr,ibtn);
+  }
+  secs.push(h('section',{class:'sec'},h('h3',{text:'Backup'}),h('div',{style:'display:flex;flex-direction:column;gap:10px'},bk)));
+  app.replaceChildren.apply(app,[h('header',{class:'top'},h('div',null,h('h1',{text:'Ajustes'}),h('p',{class:'sub',text:'Conta, jogadores e backup'})))].concat(secs));
+}
+
+/* ---------- entrada e sincronização ---------- */
+var navEl=document.getElementById('nav'),app=document.getElementById('app'),pollT=null;
+function enter(){navEl.hidden=false;setView('home');startPolling();}
+function forceLogout(msg){clearToken();me=null;dirty=false;showLogin();if(msg)toast(msg);}
+function logout(){var t=token;if(t)api('logout',{p_token:t}).catch(function(){});clearToken();me=null;dirty=false;showLogin();}
+function startPolling(){
+  if(pollT)return;
+  pollT=setInterval(poll,20000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)poll();});
+}
+var polling=false;
+function poll(){
+  if(!me||polling||document.hidden)return;
+  polling=true;
+  authApi('carregar',{}).then(function(d){
+    polling=false;
+    var raw=JSON.stringify(d);if(raw===lastRaw)return;
+    lastData=d;lastRaw=raw;S=fromServer(d);
+    if(sheetEl){dirty=true;return;}
+    if(ui.view==='home'){refreshList();var el=document.getElementById('summary');if(el)el.textContent=summary();}
+    else{var a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))renderSettings();}
+  }).catch(function(){polling=false;});
+}
+function showLogin(){
+  closeSheet();navEl.hidden=true;
+  var user=h('input',{type:'text',id:'login',class:'field-input',autocomplete:'username',autocapitalize:'none',spellcheck:false});
+  var pass=h('input',{type:'password',id:'senha',class:'field-input',autocomplete:'current-password'});
+  var keep=h('input',{type:'checkbox',id:'manter',checked:true});
+  var err=h('p',{class:'err',role:'alert'});
+  var go=h('button',{type:'submit',class:'btn primary block',text:'Entrar'});
+  app.replaceChildren(h('div',{class:'login'},
+    h('h1',{text:'Luderia Ursinhos Carinhosos'}),
+    h('p',{class:'sub',text:'Entre para ver a ludoteca.'}),
+    h('form',{class:'form',style:'margin-top:20px',onsubmit:function(e){
+      e.preventDefault();err.textContent='';
+      if(!user.value.trim()||!pass.value){err.textContent='Informe login e senha.';return;}
+      go.disabled=true;
+      api('login',{p_nome:user.value,p_senha:pass.value}).then(function(r){
+        if(!r||!r.ok){
+          err.textContent=(r&&r.erro==='muitas_tentativas')?'Muitas tentativas. Tente de novo em alguns minutos.':'Login ou senha incorretos.';
+          pass.value='';go.disabled=false;pass.focus();return;
+        }
+        token=r.token;setToken(r.token,keep.checked);me={id:r.id,name:r.nome,master:r.master};
+        return reload().then(enter);
+      }).catch(function(x){err.textContent=errText(x);go.disabled=false;});
+    }},
+      h('label',{for:'login'},'Login',user),
+      h('label',{for:'senha'},'Senha',pass),
+      h('label',{for:'manter',style:'flex-direction:row;align-items:center;gap:8px;font-weight:500'},keep,'Manter conectado neste aparelho'),
+      err,go)));
+  user.focus();
+}
+function showRetry(){
+  navEl.hidden=true;
+  app.replaceChildren(h('div',{class:'login'},h('h1',{text:'Luderia Ursinhos Carinhosos'}),
+    h('p',{class:'sub',text:'Sem conexão com o servidor.'}),
+    h('div',{style:'margin-top:20px'},h('button',{type:'button',class:'btn primary block',text:'Tentar de novo',onclick:boot}))));
+}
+function boot(){
+  app.replaceChildren(h('p',{class:'note',style:'padding:20vh 0;text-align:center',text:'Carregando…'}));
+  token=getToken();
+  if(!token){showLogin();return;}
+  api('sessao',{p_token:token}).then(function(r){
+    if(!r||!r.ok){clearToken();showLogin();return;}
+    me={id:r.id,name:r.nome,master:r.master};
+    return reload().then(enter);
+  }).catch(function(e){
+    if(e instanceof TypeError)showRetry();else{clearToken();me=null;showLogin();}
+  });
+}
+
+/* ---------- navegação ---------- */
+function refreshView(){if(!me)return;if(ui.view==='home')renderHome();else renderSettings();}
+function setView(v){
+  ui.view=v;closeSheet();
+  document.getElementById('nav-home').setAttribute('aria-current',v==='home'?'page':'false');
+  document.getElementById('nav-set').setAttribute('aria-current',v==='settings'?'page':'false');
+  refreshView();window.scrollTo(0,0);
+}
+document.getElementById('nav-home').onclick=function(){setView('home');};
+document.getElementById('nav-set').onclick=function(){setView('settings');};
+document.getElementById('nav-play').onclick=function(){openPlay(null);};
+boot();
+})();
+</script>
+</body></html>
